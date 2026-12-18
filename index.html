@@ -24,10 +24,14 @@
     h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.5px; }
     ul { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
     a {
-      display: block; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
       color: var(--text); font-family: "JetBrains Mono", monospace; font-size: .9rem;
       text-decoration: none; transition: border-color .2s ease, color .2s ease, transform .2s ease;
     }
+    /* vendored icons are black monochrome — invert on the dark base theme */
+    a img { width: 18px; height: 18px; flex: none; filter: invert(1); }
+    @media (prefers-color-scheme: light) { a img { filter: none; } }
     a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
   </style>
 </head>
@@ -35,12 +39,12 @@
   <main>
     <h1>Imad Ali Shah</h1>
     <ul>
-      <li><a href="https://scholar.google.com/citations?user=HHDGX6YAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a></li>
-      <li><a href="https://orcid.org/0000-0003-4471-2547" target="_blank" rel="noopener">ORCID</a></li>
-      <li><a href="https://www.scopus.com/authid/detail.uri?authorId=58524994400" target="_blank" rel="noopener">Scopus</a></li>
-      <li><a href="https://www.researchgate.net/profile/Imadali-Shah" target="_blank" rel="noopener">ResearchGate</a></li>
-      <li><a href="https://github.com/imadalishah" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/imadalishah" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://scholar.google.com/citations?user=HHDGX6YAAAAJ&hl=en" target="_blank" rel="noopener"><img src="assets/icons/social/googlescholar.svg" alt="" width="18" height="18" />Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0003-4471-2547" target="_blank" rel="noopener"><img src="assets/icons/social/orcid.svg" alt="" width="18" height="18" />ORCID</a></li>
+      <li><a href="https://www.scopus.com/authid/detail.uri?authorId=58524994400" target="_blank" rel="noopener"><img src="assets/icons/social/scopus.svg" alt="" width="18" height="18" />Scopus</a></li>
+      <li><a href="https://www.researchgate.net/profile/Imadali-Shah" target="_blank" rel="noopener"><img src="assets/icons/social/researchgate.svg" alt="" width="18" height="18" />ResearchGate</a></li>
+      <li><a href="https://github.com/imadalishah" target="_blank" rel="noopener"><img src="assets/icons/social/github.svg" alt="" width="18" height="18" />GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/imadalishah" target="_blank" rel="noopener"><img src="assets/icons/social/linkedin.svg" alt="" width="18" height="18" />LinkedIn</a></li>
     </ul>
   </main>
 </body>
