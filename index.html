@@ -7,7 +7,7 @@
   <meta name="description" content="Imad Ali Shah — profile links." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Allison&family=Inter:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     :root { --bg: #0b0e14; --text: #e6e9f0; --muted: #9aa3b5; --accent: #6c8cff; --border: #232a3a; }
     @media (prefers-color-scheme: light) {
@@ -19,33 +19,75 @@
       background: var(--bg); color: var(--text);
       font-family: "Inter", system-ui, sans-serif; padding: 24px;
       transition: background .3s ease, color .3s ease;
+      overflow-x: hidden;
     }
-    main { width: 100%; max-width: 380px; text-align: center; }
+    /* Diagonal signature watermark: Allison script, bottom-left -> top-right,
+       vw-scaled so it adapts to any screen it is loaded on */
+    body::before {
+      content: "Imad Ali Shah";
+      position: fixed; inset: 0; z-index: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Allison", cursive;
+      font-size: clamp(3.5rem, 13vw, 15rem);
+      line-height: 1; white-space: nowrap;
+      transform: rotate(-45deg);
+      color: var(--text); opacity: .06;
+      pointer-events: none; user-select: none;
+    }
+    main { position: relative; z-index: 1; width: 100%; max-width: 520px; text-align: center; }
     h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.5px; }
-    ul { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
-    a {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
-      color: var(--text); font-family: "JetBrains Mono", monospace; font-size: .9rem;
-      text-decoration: none; transition: border-color .2s ease, color .2s ease, transform .2s ease;
+    /* Logo-only links: monochrome by default, brand colour on hover, label on hover */
+    .links { display: flex; justify-content: center; align-items: flex-start; gap: 24px; margin-top: 36px; flex-wrap: wrap; padding-bottom: 34px; }
+    .links a { position: relative; display: flex; flex-direction: column; align-items: center; text-decoration: none; }
+    .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+    .links .icons { position: relative; display: block; width: 34px; height: 34px; transition: transform .2s ease; }
+    .links .icons img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .2s ease; }
+    /* vendored monochrome icons invert on the dark base theme */
+    .links .mono { filter: invert(1); }
+    @media (prefers-color-scheme: light) { .links .mono { filter: none; } }
+    .links .colored { opacity: 0; }
+    .links a:hover .icons, .links a:focus-visible .icons { transform: translateY(-3px); }
+    .links a:hover .mono, .links a:focus-visible .mono { opacity: 0; }
+    .links a:hover .colored, .links a:focus-visible .colored { opacity: 1; }
+    .tip {
+      position: absolute; top: calc(100% + 10px); left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      font-family: "JetBrains Mono", monospace; font-size: .72rem; color: var(--muted);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
     }
-    /* vendored icons are black monochrome — invert on the dark base theme */
-    a img { width: 18px; height: 18px; flex: none; filter: invert(1); }
-    @media (prefers-color-scheme: light) { a img { filter: none; } }
-    a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .links a:hover .tip, .links a:focus-visible .tip { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <main>
     <h1>Imad Ali Shah</h1>
-    <ul>
-      <li><a href="https://scholar.google.com/citations?user=HHDGX6YAAAAJ&hl=en" target="_blank" rel="noopener"><img src="assets/icons/social/googlescholar.svg" alt="" width="18" height="18" />Google Scholar</a></li>
-      <li><a href="https://orcid.org/0000-0003-4471-2547" target="_blank" rel="noopener"><img src="assets/icons/social/orcid.svg" alt="" width="18" height="18" />ORCID</a></li>
-      <li><a href="https://www.scopus.com/authid/detail.uri?authorId=58524994400" target="_blank" rel="noopener"><img src="assets/icons/social/scopus.svg" alt="" width="18" height="18" />Scopus</a></li>
-      <li><a href="https://www.researchgate.net/profile/Imadali-Shah" target="_blank" rel="noopener"><img src="assets/icons/social/researchgate.svg" alt="" width="18" height="18" />ResearchGate</a></li>
-      <li><a href="https://github.com/imadalishah" target="_blank" rel="noopener"><img src="assets/icons/social/github.svg" alt="" width="18" height="18" />GitHub</a></li>
-      <li><a href="https://www.linkedin.com/in/imadalishah" target="_blank" rel="noopener"><img src="assets/icons/social/linkedin.svg" alt="" width="18" height="18" />LinkedIn</a></li>
-    </ul>
+    <nav class="links" aria-label="Profile links">
+      <a href="https://scholar.google.com/citations?user=HHDGX6YAAAAJ&hl=en" target="_blank" rel="noopener" aria-label="Google Scholar">
+        <span class="icons"><img class="mono" src="assets/icons/social/googlescholar.svg" alt="" /><img class="colored" src="assets/icons/social/googlescholar.color.svg" alt="" /></span>
+        <span class="tip">Google Scholar</span>
+      </a>
+      <a href="https://orcid.org/0000-0003-4471-2547" target="_blank" rel="noopener" aria-label="ORCID">
+        <span class="icons"><img class="mono" src="assets/icons/social/orcid.svg" alt="" /><img class="colored" src="assets/icons/social/orcid.color.svg" alt="" /></span>
+        <span class="tip">ORCID</span>
+      </a>
+      <a href="https://www.scopus.com/authid/detail.uri?authorId=58524994400" target="_blank" rel="noopener" aria-label="Scopus">
+        <span class="icons"><img class="mono" src="assets/icons/social/scopus.svg" alt="" /><img class="colored" src="assets/icons/social/scopus.color.svg" alt="" /></span>
+        <span class="tip">Scopus</span>
+      </a>
+      <a href="https://www.researchgate.net/profile/Imadali-Shah" target="_blank" rel="noopener" aria-label="ResearchGate">
+        <span class="icons"><img class="mono" src="assets/icons/social/researchgate.svg" alt="" /><img class="colored" src="assets/icons/social/researchgate.color.svg" alt="" /></span>
+        <span class="tip">ResearchGate</span>
+      </a>
+      <a href="https://github.com/imadalishah" target="_blank" rel="noopener" aria-label="GitHub">
+        <span class="icons"><img class="mono" src="assets/icons/social/github.svg" alt="" /><img class="colored" src="assets/icons/social/github.color.svg" alt="" /></span>
+        <span class="tip">GitHub</span>
+      </a>
+      <a href="https://www.linkedin.com/in/imadalishah" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <span class="icons"><img class="mono" src="assets/icons/social/linkedin.svg" alt="" /><img class="colored" src="assets/icons/social/linkedin.color.svg" alt="" /></span>
+        <span class="tip">LinkedIn</span>
+      </a>
+    </nav>
   </main>
 </body>
 </html>
