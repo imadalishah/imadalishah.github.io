@@ -69,6 +69,16 @@
     .ask-ai:hover { transform: translateY(-2px); border-color: var(--accent); }
     .ask-ai:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .ask-ai svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+    /* Small normal-weight tagline with inline AI button */
+    .tagline { font-size: .95rem; font-weight: 400; color: var(--muted); }
+    .ai-chip {
+      display: inline-block; padding: 2px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--accent);
+      font-family: inherit; font-size: .8rem; font-weight: 600; text-decoration: none;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .ai-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .ai-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -77,7 +87,7 @@
     Ask My AI
   </a>
   <main>
-    <h2>Find me here...</h2>
+    <p class="tagline">Ask <a class="ai-chip" href="https://imadalishah.github.io/imadchat.github.io/">AI</a> or find me here...</p>
     <nav class="links" aria-label="Profile links">
       <a href="https://scholar.google.com/citations?hl=en&user=HHDGX6YAAAAJ&view_op=list_works&sortby=pubdate" target="_blank" rel="noopener" aria-label="Google Scholar">
         <span class="icons"><img class="mono" src="assets/icons/social/googlescholar.svg" alt="" /><img class="colored" src="assets/icons/social/googlescholar.color.svg" alt="" /></span>
