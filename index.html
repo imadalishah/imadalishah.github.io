@@ -62,6 +62,15 @@
       text-align: center; font-size: .62rem; color: var(--muted);
       letter-spacing: .02em;
     }
+    /* Bottom-left viewer count: small and unobtrusive */
+    .views {
+      position: fixed; left: 14px; bottom: 10px; z-index: 2;
+      font-family: "JetBrains Mono", monospace; font-size: .6rem;
+      color: var(--muted); letter-spacing: .02em;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .views.show { opacity: .7; }
     /* Small normal-weight tagline with inline AI button */
     .tagline { font-size: .95rem; font-weight: 400; color: var(--muted); }
     .ai-chip {
@@ -106,6 +115,29 @@
       </a>
     </nav>
   </main>
+
   <footer class="foot">© 2026 Imad Ali Shah · Released 2026.12.19</footer>
+
+  <!-- Viewer count, bottom-left -->
+  <div class="views" id="views" aria-live="polite">👁 <span id="viewCount">0</span></div>
+
+  <script>
+  (function () {
+    var base = "https://api.counterapi.dev/v1/imadalishah-site/home";
+    var seen = false;
+    try { seen = localStorage.getItem("viewed") === "1"; } catch (e) {}
+
+    // First visit from this browser increments; repeat visits only read the count
+    fetch(seen ? base : base + "/up")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (typeof d.count !== "number") return;
+        document.getElementById("viewCount").textContent = d.count.toLocaleString();
+        document.getElementById("views").classList.add("show");
+        try { localStorage.setItem("viewed", "1"); } catch (e) {}
+      })
+      .catch(function () { /* stay hidden if the service is unreachable */ });
+  })();
+  </script>
 </body>
 </html>
