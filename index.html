@@ -56,19 +56,12 @@
       transition: opacity .2s ease, transform .2s ease;
     }
     .links a:hover .tip, .links a:focus-visible .tip { opacity: 1; transform: translateX(-50%) translateY(0); }
-    /* Top-right CTA into the private AI assistant site */
-    .ask-ai {
-      position: fixed; top: 16px; right: 16px; z-index: 2;
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-family: "Inter", system-ui, sans-serif; font-size: .85rem; font-weight: 600;
-      text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.12);
-      transition: transform .2s ease, border-color .2s ease;
+    /* Very bottom centre footer: copyright + release date */
+    .foot {
+      position: fixed; left: 0; right: 0; bottom: 10px; z-index: 1;
+      text-align: center; font-size: .62rem; color: var(--muted);
+      letter-spacing: .02em;
     }
-    .ask-ai:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .ask-ai:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .ask-ai svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
     /* Small normal-weight tagline with inline AI button */
     .tagline { font-size: .95rem; font-weight: 400; color: var(--muted); }
     .ai-chip {
@@ -82,12 +75,8 @@
   </style>
 </head>
 <body>
-  <a class="ask-ai" href="https://imadalishah.github.io/imadchat.github.io/">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-    Ask My AI
-  </a>
   <main>
-    <p class="tagline">Ask <a class="ai-chip" href="https://imadalishah.github.io/imadchat.github.io/">AI</a> or find me here...</p>
+    <p class="tagline"><a class="ai-chip" href="https://imadalishah.github.io/imadchat.github.io/">Ask My AI</a> or find me here...</p>
     <nav class="links" aria-label="Profile links">
       <a href="https://scholar.google.com/citations?hl=en&user=HHDGX6YAAAAJ&view_op=list_works&sortby=pubdate" target="_blank" rel="noopener" aria-label="Google Scholar">
         <span class="icons"><img class="mono" src="assets/icons/social/googlescholar.svg" alt="" /><img class="colored" src="assets/icons/social/googlescholar.color.svg" alt="" /></span>
@@ -115,5 +104,6 @@
       </a>
     </nav>
   </main>
+  <footer class="foot">© 2026 Imad Ali Shah · Released 2026.12.19</footer>
 </body>
 </html>
