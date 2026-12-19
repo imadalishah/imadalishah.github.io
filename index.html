@@ -121,22 +121,29 @@
   <!-- Viewer count, bottom-left -->
   <div class="views" id="views" aria-live="polite">👁 <span id="viewCount">0</span></div>
 
+  <!-- GoatCounter: records the visit -->
+  <script data-goatcounter="https://imadalishah.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  <!-- GoatCounter: shows the total count -->
   <script>
   (function () {
-    var base = "https://api.counterapi.dev/v1/imadalishah-site/home";
-    var seen = false;
-    try { seen = localStorage.getItem("viewed") === "1"; } catch (e) {}
-
-    // First visit from this browser increments; repeat visits only read the count
-    fetch(seen ? base : base + "/up")
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (typeof d.count !== "number") return;
-        document.getElementById("viewCount").textContent = d.count.toLocaleString();
-        document.getElementById("views").classList.add("show");
-        try { localStorage.setItem("viewed", "1"); } catch (e) {}
-      })
-      .catch(function () { /* stay hidden if the service is unreachable */ });
+    var el = document.getElementById("viewCount");
+    var box = document.getElementById("views");
+    // Small delay so the tracker's hit for this visit is usually counted first
+    setTimeout(function () {
+      fetch("https://imadalishah.goatcounter.com/counter/TOTAL.json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          if (!d || !d.count) return;
+          el.textContent = d.count; // already formatted by GoatCounter
+          box.classList.add("show");
+        })
+        .catch(function (e) { console.warn("Counter failed:", e); });
+    }, 1000);
   })();
   </script>
 </body>
