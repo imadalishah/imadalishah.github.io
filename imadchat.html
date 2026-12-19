@@ -114,23 +114,25 @@
       content: ""; display: inline-block; width: 8px; height: 1em; margin-left: 2px;
       vertical-align: -2px; border-radius: 2px; background: var(--muted); animation: blink 1s infinite;
     }
-    .links2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-    @media (max-width: 640px) { .links2 { grid-template-columns: 1fr; } }
+    .links2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    @media (max-width: 640px) { .links2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .linkcard {
-      display: flex; align-items: center; gap: 14px; padding: 14px;
-      border: 1px solid var(--border); border-radius: 12px; text-decoration: none;
-      color: inherit; transition: background .15s ease, border-color .15s ease;
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 999px; text-decoration: none;
+      color: inherit; background: var(--panel);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
     }
-    .linkcard:hover { background: var(--panel); border-color: var(--muted); }
+    .linkcard:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: var(--shadow); }
+    .linkcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .linkcard .icon {
-      width: 40px; height: 40px; border-radius: 50%; flex: none;
-      background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%; flex: none;
+      background: var(--bg); display: flex; align-items: center; justify-content: center;
     }
-    .linkcard .icon img { width: 20px; height: 20px; filter: var(--icon-filter); }
+    .linkcard .icon img { width: 14px; height: 14px; filter: var(--icon-filter); }
     .linkcard .ltext { min-width: 0; display: block; }
-    .linkcard .title { display: block; font-weight: 600; font-size: .925rem; }
+    .linkcard .title { display: block; font-weight: 600; font-size: .8rem; line-height: 1.2; }
     .linkcard .meta {
-      display: block; color: var(--muted); font-size: .8rem; white-space: nowrap;
+      display: block; color: var(--muted); font-size: .68rem; line-height: 1.2; white-space: nowrap;
       overflow: hidden; text-overflow: ellipsis;
     }
     .typing { display: flex; gap: 5px; padding: 6px 2px 2px; }
@@ -323,11 +325,12 @@
   var SENTENCE_PAUSE = 140;  // extra pause after . ! ?
   var THINK_MS = 650;        // "typing" dots before streaming starts
 
+  // Each chip is tied directly to a reply key, so it never depends on keyword matching.
   var STARTERS = [
-    "Who is Imad Ali Shah?",
-    "Find his work",
-    "His Google Scholar",
-    "His LinkedIn"
+    { label: "Who is Imad Ali Shah?", reply: "who" },
+    { label: "Find his work",         reply: "links" },
+    { label: "His Google Scholar",    reply: "scholar" },
+    { label: "His LinkedIn",          reply: "linkedin" }
   ];
 
   var PROFILES = {
@@ -352,13 +355,13 @@
 
   var REPLIES = {
     who:      { text: BIO, cards: ALL },
-    links:    { text: ALL_TEXT, cards: ALL },
-    scholar:  { text: "His full publication list is on " + L("scholar") + ", sorted with the newest papers first.", cards: ["scholar"] },
-    orcid:    { text: "His persistent researcher record is on " + L("orcid", "ORCID") + ". The iD is 0000-0003-4471-2547.", cards: ["orcid"] },
-    scopus:   { text: "His indexed papers and citation metrics are on " + L("scopus", "Scopus") + " (Author ID 58524994400).", cards: ["scopus"] },
-    researchgate: { text: "You can browse his papers and request full texts on " + L("researchgate") + ".", cards: ["researchgate"] },
-    github:   { text: "His code is on " + L("github") + " under the username imadalishah.", cards: ["github"] },
-    linkedin: { text: "You can connect with him on " + L("linkedin") + ".", cards: ["linkedin"] },
+    links:    { text: ALL_TEXT, cards: [] },
+    scholar:  { text: "His full publication list is on " + L("scholar") + ", sorted with the newest papers first.", cards: [] },
+    orcid:    { text: "His persistent researcher record is on " + L("orcid", "ORCID") + ". The iD is 0000-0003-4471-2547.", cards: [] },
+    scopus:   { text: "His indexed papers and citation metrics are on " + L("scopus", "Scopus") + " (Author ID 58524994400).", cards: [] },
+    researchgate: { text: "You can browse his papers and request full texts on " + L("researchgate") + ".", cards: [] },
+    github:   { text: "His code is on " + L("github") + " under the username imadalishah.", cards: [] },
+    linkedin: { text: "You can connect with him on " + L("linkedin") + ".", cards: [] },
     hello:    { text: "Hello! I can tell you who Imad Ali Shah is and point you to his research profiles. What would you like to know?", cards: [] },
     thanks:   { text: "You're welcome! If you want to see his work, the profiles are one click away.", cards: [] },
     fallback: { text: "I can only help with questions about Imad Ali Shah and where to find his work. Here are all of his public profiles.", cards: ALL }
@@ -513,7 +516,8 @@
     }
   }
 
-  function sendPrompt(text) {
+  // replyKey is optional: chips pass it to force a specific reply; typed text uses keyword matching.
+  function sendPrompt(text, replyKey) {
     text = String(text || "").trim();
     if (!text || busy || locked) return;
     busy = true;
@@ -528,7 +532,7 @@
     refreshComposer();
     var typing = addTyping();
     var reply;
-    try { reply = pickReply(text); } catch (e) { reply = REPLIES.fallback; }
+    try { reply = (replyKey && REPLIES[replyKey]) || pickReply(text); } catch (e) { reply = REPLIES.fallback; }
     timer = setTimeout(function () {
       typing.remove();
       var m = el("div", "msg bot"), b = el("div", "bubble"), p = el("p");
@@ -567,9 +571,9 @@
   /* ---------- wiring ---------- */
   var chipsBox = document.getElementById("chips");
   STARTERS.forEach(function (s) {
-    var c = el("button", "chip", s);
+    var c = el("button", "chip", s.label);
     c.type = "button";
-    c.addEventListener("click", function () { sendPrompt(s); });
+    c.addEventListener("click", function () { sendPrompt(s.label, s.reply); });
     chipsBox.appendChild(c);
   });
 
