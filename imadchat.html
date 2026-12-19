@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imad Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #212121; --sidebar: #171717; --panel: #2f2f2f; --panel-2: #2a2a2a; --border: #3a3a3a;
+      --text: #ececec; --muted: #9aa3b5; --accent: #6c8cff; --accent-2: #38e1c6;
+      --link: #8fa8ff; --hover-bg: #333a4d; --icon-filter: brightness(0) invert(1);
+      --user-bubble: #2f2f2f; --composer: #2a2a2a; --overlay: rgba(0,0,0,.6);
+      --shadow: 0 0 0 1px rgba(0,0,0,.2), 0 10px 30px rgba(0,0,0,.35);
+    }
+    [data-theme="light"] {
+      --bg: #ffffff; --sidebar: #f9f9f9; --panel: #f4f4f4; --panel-2: #ececec; --border: #e5e5e5;
+      --text: #0d0d0d; --muted: #6b6b70; --accent: #3d5eff; --accent-2: #0bb99b;
+      --link: #2a47d6; --hover-bg: #ececec; --icon-filter: brightness(0);
+      --user-bubble: #f4f4f4; --composer: #ffffff; --overlay: rgba(0,0,0,.4);
+      --shadow: 0 0 0 1px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      height: 100vh; display: flex; overflow: hidden;
+      transition: background .3s ease, color .3s ease;
+    }
+    /* sidebar */
+    .sidebar {
+      width: 260px; flex: none; background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 10px 8px;
+      transition: background .3s ease, border-color .3s ease;
+    }
+    .side-new {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; background: none; border: none; color: var(--text);
+      font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .side-new:hover { background: var(--panel); }
+    .side-new svg { width: 18px; height: 18px; flex: none; }
+    .side-section { padding: 18px 12px 6px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+    .side-list { flex: 1; overflow-y: auto; }
+    .side-item {
+      display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px;
+      background: none; border: none; color: var(--text); font: inherit; font-size: .875rem;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .side-item:hover { background: var(--panel); }
+    .side-item.active { background: var(--panel-2); font-weight: 600; }
+    .side-bottom { border-top: 1px solid var(--border); padding-top: 8px; }
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+      border-radius: 10px; background: none; border: none; color: var(--text);
+      font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer;
+    }
+    .user-chip:hover { background: var(--panel); }
+    .user-chip .ava {
+      width: 26px; height: 26px; border-radius: 50%; flex: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b0e14;
+      font-size: .68rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .user-chip .chev { margin-left: auto; width: 14px; height: 14px; color: var(--muted); }
+    /* main */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+    .model-select {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px;
+      color: var(--text); font-size: .95rem; font-weight: 600;
+    }
+    .model-select .dot {
+      width: 22px; height: 22px; border-radius: 50%; flex: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .model-select svg { width: 14px; height: 14px; color: var(--muted); }
+    .topbar-new { display: none; }
+    @media (max-width: 760px) {
+      .sidebar { display: none; }
+      .topbar-new { display: flex; margin-left: auto; }
+    }
+    /* conversation */
+    .scroll { flex: 1; overflow-y: auto; }
+    .column { width: 100%; max-width: 48rem; margin: 0 auto; padding: 0 1.5rem; }
+    .hero {
+      min-height: 46vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 28px;
+    }
+    .hero h1 { font-size: 1.75rem; font-weight: 600; margin: 0; text-align: center; }
+    .hero .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .chip {
+      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: none; color: var(--muted); font: inherit; font-size: .875rem;
+      cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .chip:hover { background: var(--panel); color: var(--text); border-color: var(--muted); }
+    .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .thread { display: none; padding: 24px 0 12px; }
+    .thread.show { display: block; }
+    .msg { display: flex; margin: 0 0 24px; }
+    .msg.user { justify-content: flex-end; }
+    .msg .bubble { max-width: 85%; }
+    .msg.user .bubble {
+      background: var(--user-bubble); border-radius: 1.25rem; padding: 10px 20px;
+      font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .msg.bot .bubble { width: 100%; max-width: 100%; }
+    .msg.bot p { margin: 0; font-size: 1rem; line-height: 1.7; }
+    .msg.bot p a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+    .msg.bot p.streaming::after {
+      content: ""; display: inline-block; width: 8px; height: 1em; margin-left: 2px;
+      vertical-align: -2px; border-radius: 2px; background: var(--muted); animation: blink 1s infinite;
+    }
+    .links2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    @media (max-width: 640px) { .links2 { grid-template-columns: 1fr; } }
+    .linkcard {
+      display: flex; align-items: center; gap: 14px; padding: 14px;
+      border: 1px solid var(--border); border-radius: 12px; text-decoration: none;
+      color: inherit; transition: background .15s ease, border-color .15s ease;
+    }
+    .linkcard:hover { background: var(--panel); border-color: var(--muted); }
+    .linkcard .icon {
+      width: 40px; height: 40px; border-radius: 50%; flex: none;
+      background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+    }
+    .linkcard .icon img { width: 20px; height: 20px; filter: var(--icon-filter); }
+    .linkcard .ltext { min-width: 0; display: block; }
+    .linkcard .title { display: block; font-weight: 600; font-size: .925rem; }
+    .linkcard .meta {
+      display: block; color: var(--muted); font-size: .8rem; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .typing { display: flex; gap: 5px; padding: 6px 2px 2px; }
+    .typing span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+      animation: blink 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .2s; }
+    .typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+    /* composer */
+    .composer-area { flex: none; padding: 8px 1.5rem 14px; }
+    .theme-line {
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      margin-bottom: 10px; font-size: .72rem; color: var(--muted);
+    }
+    .theme-slider {
+      position: relative; display: inline-flex; padding: 3px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); cursor: pointer;
+      transition: background .3s ease, border-color .3s ease;
+    }
+    .theme-slider:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-opt {
+      position: relative; z-index: 1; min-width: 64px; padding: 3px 12px; border-radius: 999px;
+      font-size: .72rem; font-weight: 600; text-align: center; color: var(--muted);
+      transition: color .3s ease;
+    }
+    .theme-slider:not(.light) .theme-opt:first-child,
+    .theme-slider.light .theme-opt:last-child { color: var(--text); }
+    .theme-knob {
+      position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+      border-radius: 999px; background: var(--bg); box-shadow: var(--shadow);
+      transition: transform .3s cubic-bezier(.4, 0, .2, 1), background .3s ease;
+    }
+    .theme-slider.light .theme-knob { transform: translateX(100%); }
+    .composer {
+      display: flex; align-items: center; gap: 10px; width: 100%; max-width: 48rem; margin: 0 auto;
+      background: var(--composer); border: 1px solid var(--border);
+      border-radius: 26px; padding: 10px 12px 10px 20px; box-shadow: var(--shadow);
+      transition: background .3s ease, border-color .3s ease;
+    }
+    .composer.locked { cursor: pointer; }
+    .composer textarea {
+      flex: 1; resize: none; border: none; outline: none; background: none;
+      color: var(--text); font: inherit; font-size: 1rem; line-height: 1.5;
+      max-height: 200px; padding: 6px 0;
+    }
+    .composer textarea:disabled { cursor: inherit; }
+    .composer textarea::placeholder { color: var(--muted); }
+    .send {
+      width: 36px; height: 36px; flex: none; border-radius: 50%; border: none;
+      background: var(--text); color: var(--bg); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; transition: opacity .15s ease;
+    }
+    .send:disabled { opacity: .3; cursor: default; }
+    .send svg { width: 16px; height: 16px; }
+    .composer-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+    .cbtn {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+      background: none; color: var(--muted); display: flex; align-items: center; justify-content: center;
+    }
+    .cbtn svg { width: 14px; height: 14px; }
+    .composer-row .hint { font-size: .72rem; color: var(--muted); }
+    /* upgrade dialog */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50; background: var(--overlay);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .dialog {
+      width: 100%; max-width: 440px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      box-shadow: var(--shadow); animation: pop .22s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+    .dialog h2 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 700; }
+    .dialog .lead { margin: 0 0 20px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .plan { border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .plan.pro { border-color: var(--accent); }
+    .plan-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .plan-head strong { font-size: 1rem; }
+    .plan-head span { color: var(--muted); font-size: .85rem; }
+    .plan ul { margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.9; }
+    .plan li::before { content: "\2713"; color: var(--accent-2); margin-right: 10px; font-weight: 700; }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 999px; border: 1px solid transparent;
+      font: inherit; font-size: .925rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { cursor: default; opacity: 1; }
+    .btn.primary { background: var(--text); color: var(--bg); }
+    .btn.ghost { background: none; color: var(--muted); margin-top: 6px; }
+    .btn.ghost:hover { color: var(--text); }
+    .dialog .fine { margin: 10px 0 0; text-align: center; font-size: .75rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <button class="side-new" id="newChat" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New chat
+    </button>
+    <div class="side-section">Chats</div>
+    <nav class="side-list" aria-label="Chat history">
+      <button class="side-item active" id="chatTitle" type="button">New chat</button>
+    </nav>
+    <div class="side-bottom">
+      <button class="user-chip" type="button">
+        <span class="ava">IS</span>
+        Imad-Assistant
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="model-select"><span class="dot"></span>Imad Assistant
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+      <button class="side-new topbar-new" id="newChatMobile" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New chat
+      </button>
+    </header>
+
+    <div class="scroll" id="chatScroll">
+      <div class="column">
+        <section class="hero" id="hero">
+          <h1>What can My AI help you with?</h1>
+          <div class="chips" id="chips"></div>
+        </section>
+        <section class="thread" id="thread" aria-live="polite"></section>
+      </div>
+    </div>
+
+    <footer class="composer-area">
+      <div class="theme-line">
+        <span>I am</span>
+        <span class="theme-slider" id="themeSlider" role="switch" aria-checked="false"
+              aria-label="Theme: Gandalf (light) or Venom (dark)" tabindex="0">
+          <span class="theme-opt">Gandalf</span>
+          <span class="theme-opt">Venom</span>
+          <span class="theme-knob" aria-hidden="true"></span>
+        </span>
+      </div>
+      <div class="composer" id="composer">
+        <textarea id="input" rows="1" disabled placeholder="Choose a question above to start" aria-label="Message Imad Assistant"></textarea>
+        <button class="send" id="send" type="button" aria-label="Send" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="composer-row">
+        <span class="cbtn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span class="hint">My Assistant does not make mistakes.</span>
+        <span class="cbtn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2Z"/></svg>
+        </span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="overlay" id="upgrade" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <div class="dialog">
+      <h2 id="upTitle">Upgrade your subscription</h2>
+      <p class="lead">You have used all 6 messages on the free plan. Upgrade to keep chatting with Imad Assistant.</p>
+      <div class="plan pro">
+        <div class="plan-head"><strong>Plus</strong><span>$20 / month</span></div>
+        <ul>
+          <li>Unlimited messages</li>
+          <li>Faster responses</li>
+          <li>Early access to new features</li>
+        </ul>
+      </div>
+      <button class="btn primary" id="upgradeBtn" type="button">Upgrade to Plus</button>
+      <button class="btn ghost" id="laterBtn" type="button">Maybe later</button>
+      <p class="fine">Demo only. No payment is taken.</p>
+    </div>
+  </div>
+
+<script>
+  "use strict";
+
+  /* ---------- settings ---------- */
+  var PROMPT_LIMIT = 6;      // free prompts before the upgrade dialog
+  var TOKEN_MS = 45;         // average delay per token (lower = faster)
+  var TOKEN_JITTER = 25;     // random +/- variation per token
+  var SENTENCE_PAUSE = 140;  // extra pause after . ! ?
+  var THINK_MS = 650;        // "typing" dots before streaming starts
+
+  var STARTERS = [
+    "Who is Imad Ali Shah?",
+    "Find his work",
+    "His Google Scholar",
+    "His LinkedIn"
+  ];
+
+  var PROFILES = {
+    scholar:      { title: "Google Scholar", meta: "Publications & citations", href: "https://scholar.google.com/citations?hl=en&user=HHDGX6YAAAAJ&view_op=list_works&sortby=pubdate", icon: "assets/icons/social/googlescholar.svg" },
+    orcid:        { title: "ORCID", meta: "0000-0003-4471-2547", href: "https://orcid.org/0000-0003-4471-2547", icon: "assets/icons/social/orcid.svg" },
+    scopus:       { title: "Scopus", meta: "Author ID 58524994400", href: "https://www.scopus.com/authid/detail.uri?authorId=58524994400", icon: "assets/icons/social/scopus.svg" },
+    researchgate: { title: "ResearchGate", meta: "Research profile", href: "https://www.researchgate.net/profile/Imadali-Shah/research", icon: "assets/icons/social/researchgate.svg" },
+    github:       { title: "GitHub", meta: "imadalishah", href: "https://github.com/imadalishah", icon: "assets/icons/social/github.svg" },
+    linkedin:     { title: "LinkedIn", meta: "imadalishah", href: "https://www.linkedin.com/in/imadalishah", icon: "assets/icons/social/linkedin.svg" }
+  };
+  var ALL = ["scholar", "orcid", "scopus", "researchgate", "github", "linkedin"];
+
+  function L(key, label) { return "[" + (label || PROFILES[key].title) + "](" + PROFILES[key].href + ")"; }
+
+  /* ---------- controlled responses ----------
+     Every input maps to one of these, so the chat never errors. */
+  var BIO = "Currently affiliated with Connaught Automotive Research (CAR) Lab, University of Galway, working on hyperspectral and multimodal sensing for autonomous vehicle perception, supported in parts by Valeo Vision Systems and LERO (Research Ireland). My work focuses on making machines understand driving scenes beyond RGB: using hyper/multi spectral, swir and thermal cues to build reliable segmentation and detection systems.";
+
+  var ALL_TEXT = "Here is where you can find Imad Ali Shah's work online. For papers, start with " + L("scholar") +
+    " or " + L("researchgate") + ". His citation record is on " + L("scopus") + ", his persistent researcher ID is on " +
+    L("orcid") + ", his code is on " + L("github") + ", and you can connect with him on " + L("linkedin") + ".";
+
+  var REPLIES = {
+    who:      { text: BIO, cards: ALL },
+    links:    { text: ALL_TEXT, cards: ALL },
+    scholar:  { text: "His full publication list is on " + L("scholar") + ", sorted with the newest papers first.", cards: ["scholar"] },
+    orcid:    { text: "His persistent researcher record is on " + L("orcid", "ORCID") + ". The iD is 0000-0003-4471-2547.", cards: ["orcid"] },
+    scopus:   { text: "His indexed papers and citation metrics are on " + L("scopus", "Scopus") + " (Author ID 58524994400).", cards: ["scopus"] },
+    researchgate: { text: "You can browse his papers and request full texts on " + L("researchgate") + ".", cards: ["researchgate"] },
+    github:   { text: "His code is on " + L("github") + " under the username imadalishah.", cards: ["github"] },
+    linkedin: { text: "You can connect with him on " + L("linkedin") + ".", cards: ["linkedin"] },
+    hello:    { text: "Hello! I can tell you who Imad Ali Shah is and point you to his research profiles. What would you like to know?", cards: [] },
+    thanks:   { text: "You're welcome! If you want to see his work, the profiles are one click away.", cards: [] },
+    fallback: { text: "I can only help with questions about Imad Ali Shah and where to find his work. Here are all of his public profiles.", cards: ALL }
+  };
+
+  function pickReply(raw) {
+    var q = String(raw || "").toLowerCase();
+    function has(re) { return re.test(q); }
+    if (has(/scholar|publication|paper|citation|cited/)) return REPLIES.scholar;
+    if (has(/orcid/)) return REPLIES.orcid;
+    if (has(/scopus/)) return REPLIES.scopus;
+    if (has(/researchgate|research gate/)) return REPLIES.researchgate;
+    if (has(/github|git hub|code|repo/)) return REPLIES.github;
+    if (has(/linkedin|linked in/)) return REPLIES.linkedin;
+    if (has(/find|where|link|profile|website|site|contact|reach|connect/)) return REPLIES.links;
+    if (has(/\bwho\b|about|bio|introduc|affiliat|research|work|university|lab|imad|shah|\bhim\b/)) return REPLIES.who;
+    if (has(/\b(hi|hello|hey|salam|greetings)\b/)) return REPLIES.hello;
+    if (has(/thank|thx|cheers/)) return REPLIES.thanks;
+    return REPLIES.fallback;
+  }
+
+  /* ---------- elements & state ---------- */
+  var input = document.getElementById("input");
+  var send = document.getElementById("send");
+  var hero = document.getElementById("hero");
+  var thread = document.getElementById("thread");
+  var scroll = document.getElementById("chatScroll");
+  var slider = document.getElementById("themeSlider");
+  var composer = document.getElementById("composer");
+  var chatTitle = document.getElementById("chatTitle");
+  var upgrade = document.getElementById("upgrade");
+
+  var started = false, busy = false, locked = false, count = 0, timer = null;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function toBottom() { scroll.scrollTop = scroll.scrollHeight; }
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = "imad-chat-theme";
+  function setTheme(light) {
+    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+    slider.classList.toggle("light", !!light);
+    slider.setAttribute("aria-checked", light ? "true" : "false");
+    try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (e) {}
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  setTheme(savedTheme === "light");
+  slider.addEventListener("click", function () { setTheme(!slider.classList.contains("light")); });
+  slider.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTheme(!slider.classList.contains("light")); }
+  });
+
+  /* ---------- composer state ---------- */
+  function refreshComposer() {
+    var canType = started && !locked;
+    input.disabled = !canType;
+    composer.classList.toggle("locked", locked);
+    input.placeholder = locked ? "Free limit reached. Upgrade to continue"
+      : started ? "Message Imad Assistant\u2026" : "Choose a question above to start";
+    send.disabled = !canType || busy || !input.value.trim();
+  }
+
+  /* ---------- tokens & streaming ---------- */
+  // Turns "text [label](url) text" into word-sized tokens; link tokens carry href and a segment id.
+  function tokenize(text) {
+    var out = [], re = /\[([^\]]+)\]\(([^)]+)\)/g, last = 0, seg = 0, m;
+    function plain(s) { (s.match(/\S+\s*|\s+/g) || []).forEach(function (t) { out.push({ text: t }); }); }
+    while ((m = re.exec(text))) {
+      plain(text.slice(last, m.index));
+      seg++;
+      var words = m[1].match(/\S+\s*/g) || [m[1]];
+      words.forEach(function (w, i) {
+        out.push({ text: i === words.length - 1 ? w.replace(/\s+$/, "") : w, href: m[2], seg: seg });
+      });
+      last = re.lastIndex;
+    }
+    plain(text.slice(last));
+    return out;
+  }
+
+  function streamInto(p, tokens, onDone) {
+    var i = 0, anchor = null, curSeg = 0;
+    p.classList.add("streaming");
+    (function step() {
+      if (i >= tokens.length) { p.classList.remove("streaming"); onDone(); return; }
+      var t = tokens[i++], parent = p;
+      if (t.href) {
+        if (t.seg !== curSeg) {
+          anchor = el("a");
+          anchor.href = t.href; anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
+          p.appendChild(anchor); curSeg = t.seg;
+        }
+        parent = anchor;
+      } else { anchor = null; curSeg = 0; }
+      parent.appendChild(document.createTextNode(t.text));
+      toBottom();
+      var d = TOKEN_MS + (Math.random() * 2 - 1) * TOKEN_JITTER;
+      if (/[.!?]\s*$/.test(t.text)) d += SENTENCE_PAUSE;
+      timer = setTimeout(step, Math.max(10, d));
+    })();
+  }
+
+  function buildCards(keys) {
+    var grid = el("div", "links2");
+    keys.forEach(function (k) {
+      var l = PROFILES[k];
+      var a = el("a", "linkcard");
+      a.href = l.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var ic = el("span", "icon");
+      var img = document.createElement("img");
+      img.src = l.icon; img.alt = ""; img.loading = "lazy";
+      img.onerror = function () { img.style.display = "none"; };
+      ic.appendChild(img);
+      var tx = el("span", "ltext");
+      tx.appendChild(el("span", "title", l.title));
+      tx.appendChild(el("span", "meta", l.meta));
+      a.appendChild(ic); a.appendChild(tx); grid.appendChild(a);
+    });
+    return grid;
+  }
+
+  /* ---------- conversation ---------- */
+  function addUser(text) {
+    var m = el("div", "msg user");
+    m.appendChild(el("div", "bubble", text));
+    thread.appendChild(m);
+    toBottom();
+  }
+
+  function addTyping() {
+    var m = el("div", "msg bot"), t = el("div", "typing");
+    t.appendChild(el("span")); t.appendChild(el("span")); t.appendChild(el("span"));
+    m.appendChild(t); thread.appendChild(m); toBottom();
+    return m;
+  }
+
+  function finishTurn() {
+    busy = false;
+    if (count >= PROMPT_LIMIT) {
+      locked = true;
+      refreshComposer();
+      setTimeout(showUpgrade, 500);
+    } else {
+      refreshComposer();
+      input.focus();
+    }
+  }
+
+  function sendPrompt(text) {
+    text = String(text || "").trim();
+    if (!text || busy || locked) return;
+    busy = true;
+    count++;
+    if (!started) {
+      started = true;
+      hero.style.display = "none";
+      thread.classList.add("show");
+      chatTitle.textContent = text;
+    }
+    addUser(text);
+    refreshComposer();
+    var typing = addTyping();
+    var reply;
+    try { reply = pickReply(text); } catch (e) { reply = REPLIES.fallback; }
+    timer = setTimeout(function () {
+      typing.remove();
+      var m = el("div", "msg bot"), b = el("div", "bubble"), p = el("p");
+      b.appendChild(p); m.appendChild(b); thread.appendChild(m);
+      streamInto(p, tokenize(reply.text), function () {
+        if (reply.cards && reply.cards.length) { b.appendChild(buildCards(reply.cards)); toBottom(); }
+        finishTurn();
+      });
+    }, THINK_MS);
+  }
+
+  /* ---------- upgrade dialog ---------- */
+  var upgradeBtn = document.getElementById("upgradeBtn");
+  var upgradeTimer = null;
+
+  function showUpgrade() { upgrade.classList.add("show"); upgradeBtn.focus(); }
+  function hideUpgrade() {
+    clearTimeout(upgradeTimer);
+    upgradeTimer = null;
+    upgradeBtn.textContent = "Upgrade to Plus";
+    upgradeBtn.disabled = false;
+    upgrade.classList.remove("show");
+  }
+
+  document.getElementById("laterBtn").addEventListener("click", hideUpgrade);
+  upgradeBtn.addEventListener("click", function () {
+    if (upgradeTimer) return;                      // ignore repeat clicks
+    upgradeBtn.textContent = "Just Kidding...";
+    upgradeBtn.disabled = true;
+    upgradeTimer = setTimeout(hideUpgrade, 5000);  // close after 5 seconds
+  });
+  upgrade.addEventListener("click", function (e) { if (e.target === upgrade) hideUpgrade(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideUpgrade(); });
+  composer.addEventListener("click", function () { if (locked) showUpgrade(); });
+
+  /* ---------- wiring ---------- */
+  var chipsBox = document.getElementById("chips");
+  STARTERS.forEach(function (s) {
+    var c = el("button", "chip", s);
+    c.type = "button";
+    c.addEventListener("click", function () { sendPrompt(s); });
+    chipsBox.appendChild(c);
+  });
+
+  send.addEventListener("click", function () {
+    var t = input.value.trim();
+    if (!t || busy || locked) return;
+    input.value = "";
+    input.style.height = "auto";
+    sendPrompt(t);
+  });
+  input.addEventListener("input", function () {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 200) + "px";
+    refreshComposer();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send.click(); }
+  });
+
+  function newChat() {
+    clearTimeout(timer);
+    thread.innerHTML = "";
+    thread.classList.remove("show");
+    hero.style.display = "";
+    chatTitle.textContent = "New chat";
+    started = busy = locked = false;
+    count = 0;
+    input.value = "";
+    input.style.height = "auto";
+    hideUpgrade();
+    refreshComposer();
+  }
+  document.getElementById("newChat").addEventListener("click", newChat);
+  document.getElementById("newChatMobile").addEventListener("click", newChat);
+
+  refreshComposer();
+</script>
+</body>
+</html>
