@@ -301,9 +301,9 @@
   <div class="overlay" id="upgrade" role="dialog" aria-modal="true" aria-labelledby="upTitle">
     <div class="dialog">
       <h2 id="upTitle">Upgrade your subscription</h2>
-      <p class="lead">You have used all 6 messages on the free plan. Upgrade to keep chatting with My AI.</p>
+      <p class="lead">You have used all 3 messages on the free plan. Upgrade to keep chatting with My AI.</p>
       <div class="plan pro">
-        <div class="plan-head"><strong>Plus</strong><span>$20 / month</span></div>
+        <div class="plan-head"><strong>Plus</strong><span>$2K / month</span></div>
         <ul>
           <li>Unlimited messages</li>
           <li>Faster responses</li>
@@ -312,7 +312,7 @@
       </div>
       <button class="btn primary" id="upgradeBtn" type="button">Upgrade to Plus</button>
       <button class="btn ghost" id="laterBtn" type="button">Maybe later</button>
-      <p class="fine">Demo only. No payment is taken.</p>
+      <p class="fine">Additional information require Deep Thinking models.</p>
     </div>
   </div>
 
@@ -320,18 +320,18 @@
   "use strict";
 
   /* ---------- settings ---------- */
-  var PROMPT_LIMIT = 6;      // free prompts before the upgrade dialog
-  var TOKEN_MS = 45;         // average delay per token (lower = faster)
+  var PROMPT_LIMIT = 3;      // free prompts before the upgrade dialog
+  var TOKEN_MS = 60;         // average delay per token (lower = faster)
   var TOKEN_JITTER = 25;     // random +/- variation per token
   var SENTENCE_PAUSE = 140;  // extra pause after . ! ?
-  var THINK_MS = 650;        // "typing" dots before streaming starts
+  var THINK_MS = 850;        // "typing" dots before streaming starts
 
   // Each chip is tied directly to a reply key, so it never depends on keyword matching.
   var STARTERS = [
     { label: "Who is Imad Ali Shah?", reply: "who" },
-    { label: "Find his work",         reply: "links" },
-    { label: "Contact",               reply: "contact" },
-    { label: "His LinkedIn",          reply: "linkedin" }
+    { label: "Find me his work",      reply: "links" },
+    { label: "His Contact?",          reply: "contact" },
+    { label: "His LinkedIn?",         reply: "linkedin" }
   ];
 
   var PROFILES = {
@@ -347,7 +347,7 @@
   function L(key, label) { return "[" + (label || PROFILES[key].title) + "](" + PROFILES[key].href + ")"; }
 
   // Email is built from parts so it isn't sitting in the source as one plain string (helps against scrapers)
-  var EMAIL = "colab.imadalishah" + "@" + "gmail" + "." + "com";
+  var EMAIL = "collab.imadalishah" + "@" + "gmail" + "." + "com";
 
   /* ---------- controlled responses ----------
   Every input maps to one of these, so the chat never errors.*/
@@ -365,8 +365,8 @@
     scopus:   { text: "His indexed papers and citation metrics are on " + L("scopus", "Scopus") + " (Author ID 58524994400).", cards: [] },
     researchgate: { text: "You can browse his papers and request full texts on " + L("researchgate") + ".", cards: [] },
     github:   { text: "His code is on " + L("github") + " under the username imadalishah.", cards: [] },
-    linkedin: { text: "Found it, here (Click & Connect): " + L("linkedin") + ".", cards: [] },
-    contact:  { text: "You can reach him by email at [" + EMAIL + "](mailto:" + EMAIL + ").", cards: [] },
+    linkedin: { text: "Found it, (Click & Connect) here: " + L("linkedin") + ".", cards: [] },
+    contact:  { text: "You can reach him by email at [" + EMAIL + "](mailto:" + EMAIL + ") at your own risk.", cards: [] },
     hello:    { text: "Hello! I can tell you who Imad Ali Shah is and point you to his research profiles. What would you like to know?", cards: [] },
     thanks:   { text: "You're welcome! If you want to see his work, the profiles are one click away.", cards: [] },
     fallback: { text: "I can only help with questions about Imad Ali Shah and where to find his work. Here are all of his public profiles.", cards: ALL }
