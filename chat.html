@@ -330,8 +330,7 @@
   var STARTERS = [
     { label: "Who is Imad Ali Shah?", reply: "who" },
     { label: "Find his work",         reply: "links" },
-    { label: "His Contact",           reply: "contact" },
-    //{ label: "His Google Scholar",    reply: "scholar" },
+    { label: "Contact",               reply: "contact" },
     { label: "His LinkedIn",          reply: "linkedin" }
   ];
 
@@ -346,7 +345,10 @@
   var ALL = ["scholar", "orcid", "scopus", "researchgate", "github", "linkedin"];
 
   function L(key, label) { return "[" + (label || PROFILES[key].title) + "](" + PROFILES[key].href + ")"; }
-  
+
+  // Email is built from parts so it isn't sitting in the source as one plain string (helps against scrapers)
+  var EMAIL = "colab.imadalishah" + "@" + "gmail" + "." + "com";
+
   /* ---------- controlled responses ----------
   Every input maps to one of these, so the chat never errors.*/
   var BIO = "He is currently affiliated with the **Connaught Automotive Research (CAR) Lab at the University of Galway** and maintains long-standing research collaborations with **NUST, Pakistan**. His research focuses on enabling machines to understand driving environments beyond conventional RGB imaging through the exploration of hyperspectral, multispectral, short-wave infrared (SWIR), and multimodal imaging technologies. His broader research interests lie in developing robust and reliable perception systems, particularly in semantic segmentation and object detection.";
@@ -364,13 +366,11 @@
     researchgate: { text: "You can browse his papers and request full texts on " + L("researchgate") + ".", cards: [] },
     github:   { text: "His code is on " + L("github") + " under the username imadalishah.", cards: [] },
     linkedin: { text: "Found it, here (Click & Connect): " + L("linkedin") + ".", cards: [] },
+    contact:  { text: "You can reach him by email at [" + EMAIL + "](mailto:" + EMAIL + ").", cards: [] },
     hello:    { text: "Hello! I can tell you who Imad Ali Shah is and point you to his research profiles. What would you like to know?", cards: [] },
     thanks:   { text: "You're welcome! If you want to see his work, the profiles are one click away.", cards: [] },
     fallback: { text: "I can only help with questions about Imad Ali Shah and where to find his work. Here are all of his public profiles.", cards: ALL }
-    contact:  { text: "You can reach him by email at [" + EMAIL + "](mailto:" + EMAIL + ").", cards: [] },
   };
-  
-  var EMAIL = "colab.imadalishah" + "@" + "gmail" + "." + "com";
 
   function pickReply(raw) {
     var q = String(raw || "").toLowerCase();
@@ -382,7 +382,7 @@
     if (has(/github|git hub|code|repo/)) return REPLIES.github;
     if (has(/linkedin|linked in/)) return REPLIES.linkedin;
     if (has(/contact|e-?mail|reach|colab|collab/)) return REPLIES.contact;
-    if (has(/find|where|link|profile|website|site|contact|reach|connect/)) return REPLIES.links;
+    if (has(/find|where|link|profile|website|site|connect/)) return REPLIES.links;
     if (has(/\bwho\b|about|bio|introduc|affiliat|research|work|university|lab|imad|shah|\bhim\b/)) return REPLIES.who;
     if (has(/\b(hi|hello|hey|salam|greetings)\b/)) return REPLIES.hello;
     if (has(/thank|thx|cheers/)) return REPLIES.thanks;
