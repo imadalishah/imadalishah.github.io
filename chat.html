@@ -330,7 +330,8 @@
   var STARTERS = [
     { label: "Who is Imad Ali Shah?", reply: "who" },
     { label: "Find his work",         reply: "links" },
-    { label: "His Google Scholar",    reply: "scholar" },
+    { label: "His Contact",           reply: "contact" },
+    //{ label: "His Google Scholar",    reply: "scholar" },
     { label: "His LinkedIn",          reply: "linkedin" }
   ];
 
@@ -366,7 +367,10 @@
     hello:    { text: "Hello! I can tell you who Imad Ali Shah is and point you to his research profiles. What would you like to know?", cards: [] },
     thanks:   { text: "You're welcome! If you want to see his work, the profiles are one click away.", cards: [] },
     fallback: { text: "I can only help with questions about Imad Ali Shah and where to find his work. Here are all of his public profiles.", cards: ALL }
+    contact:  { text: "You can reach him by email at [" + EMAIL + "](mailto:" + EMAIL + ").", cards: [] },
   };
+  
+  var EMAIL = "colab.imadalishah" + "@" + "gmail" + "." + "com";
 
   function pickReply(raw) {
     var q = String(raw || "").toLowerCase();
@@ -377,6 +381,7 @@
     if (has(/researchgate|research gate/)) return REPLIES.researchgate;
     if (has(/github|git hub|code|repo/)) return REPLIES.github;
     if (has(/linkedin|linked in/)) return REPLIES.linkedin;
+    if (has(/contact|e-?mail|reach|colab|collab/)) return REPLIES.contact;
     if (has(/find|where|link|profile|website|site|contact|reach|connect/)) return REPLIES.links;
     if (has(/\bwho\b|about|bio|introduc|affiliat|research|work|university|lab|imad|shah|\bhim\b/)) return REPLIES.who;
     if (has(/\b(hi|hello|hey|salam|greetings)\b/)) return REPLIES.hello;
