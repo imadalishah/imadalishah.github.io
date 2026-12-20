@@ -110,6 +110,7 @@
     .msg.bot .bubble { width: 100%; max-width: 100%; }
     .msg.bot p { margin: 0; font-size: 1rem; line-height: 1.7; }
     .msg.bot p a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+    .msg.bot p strong { font-weight: 700; }
     .msg.bot p.streaming::after {
       content: ""; display: inline-block; width: 8px; height: 1em; margin-left: 2px;
       vertical-align: -2px; border-radius: 2px; background: var(--muted); animation: blink 1s infinite;
@@ -334,7 +335,7 @@
   ];
 
   var PROFILES = {
-    scholar:      { title: "Google Scholar", meta: "Publications & citations", href: "https://scholar.google.com/citations?hl=en&user=HHDGX6YAAAAJ&view_op=list_works&sortby=pubdate", icon: "assets/icons/social/googlescholar.svg" },
+    scholar:      { title: "Google Scholar", meta: "Publications", href: "https://scholar.google.com/citations?hl=en&user=HHDGX6YAAAAJ&view_op=list_works&sortby=pubdate", icon: "assets/icons/social/googlescholar.svg" },
     orcid:        { title: "ORCID", meta: "0000-0003-4471-2547", href: "https://orcid.org/0000-0003-4471-2547", icon: "assets/icons/social/orcid.svg" },
     scopus:       { title: "Scopus", meta: "Author ID 58524994400", href: "https://www.scopus.com/authid/detail.uri?authorId=58524994400", icon: "assets/icons/social/scopus.svg" },
     researchgate: { title: "ResearchGate", meta: "Research profile", href: "https://www.researchgate.net/profile/Imadali-Shah/research", icon: "assets/icons/social/researchgate.svg" },
@@ -344,14 +345,14 @@
   var ALL = ["scholar", "orcid", "scopus", "researchgate", "github", "linkedin"];
 
   function L(key, label) { return "[" + (label || PROFILES[key].title) + "](" + PROFILES[key].href + ")"; }
-
+  
   /* ---------- controlled responses ----------
-     Every input maps to one of these, so the chat never errors. */
-  var BIO = "He is currently affiliated with the <b>Connaught Automotive Research (CAR) Lab at the University of Galway</b> and maintains long-standing research collaborations with <b>NUST, Pakistan</b>. His research focuses on enabling machines to understand driving environments beyond conventional RGB imaging through the exploration of hyperspectral, multispectral, short-wave infrared (SWIR), and multimodal imaging technologies. His broader research interests lie in developing robust and reliable perception systems, particularly in semantic segmentation and object detection.";
+  Every input maps to one of these, so the chat never errors.*/
+  var BIO = "He is currently affiliated with the **Connaught Automotive Research (CAR) Lab at the University of Galway** and maintains long-standing research collaborations with **NUST, Pakistan**. His research focuses on enabling machines to understand driving environments beyond conventional RGB imaging through the exploration of hyperspectral, multispectral, short-wave infrared (SWIR), and multimodal imaging technologies. His broader research interests lie in developing robust and reliable perception systems, particularly in semantic segmentation and object detection.";
 
   var ALL_TEXT = "Here is where you can find Imad Ali Shah's work online. For papers, start with " + L("scholar") +
-    " or " + L("researchgate") + ". His citation record is on " + L("scopus") + ", his persistent researcher ID is on " +
-    L("orcid") + ", his code is on " + L("github") + ", and you can connect with him on " + L("linkedin") + ".";
+    ", " + L("researchgate") + ", or" + L("scopus") + ". His persistent researcher ID is on " +
+    L("orcid") + ", with codes on " + L("github") + ", and you can connect with him on " + L("linkedin") + ".";
 
   var REPLIES = {
     who:      { text: BIO, cards: ALL },
@@ -431,17 +432,25 @@
   }
 
   /* ---------- tokens & streaming ---------- */
-  // Turns "text [label](url) text" into word-sized tokens; link tokens carry href and a segment id.
+  // Turns "text [label](url) **bold** text" into word-sized tokens.
+  // Link tokens carry href, bold tokens carry bold:true; both carry a segment id.
   function tokenize(text) {
-    var out = [], re = /\[([^\]]+)\]\(([^)]+)\)/g, last = 0, seg = 0, m;
+    var out = [], re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g, last = 0, seg = 0, m;
     function plain(s) { (s.match(/\S+\s*|\s+/g) || []).forEach(function (t) { out.push({ text: t }); }); }
     while ((m = re.exec(text))) {
       plain(text.slice(last, m.index));
       seg++;
-      var words = m[1].match(/\S+\s*/g) || [m[1]];
-      words.forEach(function (w, i) {
-        out.push({ text: i === words.length - 1 ? w.replace(/\s+$/, "") : w, href: m[2], seg: seg });
-      });
+      if (m[3] !== undefined) {
+        // bold segment
+        var bw = m[3].match(/\S+\s*/g) || [m[3]];
+        bw.forEach(function (w) { out.push({ text: w, bold: true, seg: seg }); });
+      } else {
+        // link segment
+        var words = m[1].match(/\S+\s*/g) || [m[1]];
+        words.forEach(function (w, i) {
+          out.push({ text: i === words.length - 1 ? w.replace(/\s+$/, "") : w, href: m[2], seg: seg });
+        });
+      }
       last = re.lastIndex;
     }
     plain(text.slice(last));
@@ -449,19 +458,23 @@
   }
 
   function streamInto(p, tokens, onDone) {
-    var i = 0, anchor = null, curSeg = 0;
+    var i = 0, wrapper = null, curSeg = 0;
     p.classList.add("streaming");
     (function step() {
       if (i >= tokens.length) { p.classList.remove("streaming"); onDone(); return; }
       var t = tokens[i++], parent = p;
-      if (t.href) {
+      if (t.href || t.bold) {
         if (t.seg !== curSeg) {
-          anchor = el("a");
-          anchor.href = t.href; anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
-          p.appendChild(anchor); curSeg = t.seg;
+          if (t.href) {
+            wrapper = el("a");
+            wrapper.href = t.href; wrapper.target = "_blank"; wrapper.rel = "noopener noreferrer";
+          } else {
+            wrapper = el("strong");
+          }
+          p.appendChild(wrapper); curSeg = t.seg;
         }
-        parent = anchor;
-      } else { anchor = null; curSeg = 0; }
+        parent = wrapper;
+      } else { wrapper = null; curSeg = 0; }
       parent.appendChild(document.createTextNode(t.text));
       toBottom();
       var d = TOKEN_MS + (Math.random() * 2 - 1) * TOKEN_JITTER;
